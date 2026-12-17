@@ -1,0 +1,17 @@
+node_modules
+.env
+.env.local
+.env.*.local
+.next
+out
+.DS_Store
+*.log
+next-env.d.ts
+
+.agents/
+.cursor/
+AGENTS.md
+skills-lock.json
+*.zip
+*.tsbuildinfo
+.vercel/
