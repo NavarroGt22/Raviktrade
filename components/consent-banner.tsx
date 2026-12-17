@@ -59,7 +59,7 @@ export function ConsentBanner() {
 
 export function CookieSettings() {
   return (
-    <button className="link mt-3 min-h-11 text-sm" type="button"
+    <button className="link inline-flex min-h-11 cursor-pointer items-center text-left" type="button"
       onClick={() => window.dispatchEvent(new Event("manage-cookies"))}>
       Gerenciar cookies
     </button>
