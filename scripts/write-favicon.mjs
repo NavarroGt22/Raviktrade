@@ -1,19 +1,36 @@
 import sharp from "sharp";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 
-// Keep only the monogram above the wordmark at tab sizes.
-const logo = await sharp("public/marca-ravik.png").trim().png().toBuffer();
-const { width, height } = await sharp(logo).metadata();
-const mark = await sharp(logo)
-  .extract({ left: 0, top: 0, width, height: Math.floor(height * 0.75) })
-  .png().toBuffer();
+// The monogram uses a bold silhouette so it stays readable at 16 px.
+const artwork = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff1bd"/>
+      <stop offset=".52" stop-color="#efbd55"/>
+      <stop offset="1" stop-color="#d59427"/>
+    </linearGradient>
+  </defs>
+  <path fill="#d9e1eb" d="M3 14h1.5v3H6v7H4.5v3H3v-3H1.5v-7H3z"/>
+  <path fill="url(#gold)" d="M8.5 8H10v3h1.5v8H10v3H8.5v-3H7v-8h1.5z"/>
+  <path fill="url(#gold)" d="M15 2.5c8-.2 13.5 2.4 13.5 8.5 0 4-2.4 6.8-6.4 8.1l8.4 10.4h-6.9l-8-9.6c-3.2.6-6.5 1.8-10 3.7 3.7-4.7 8.2-7.3 13.5-8.3 2.8-.6 4-1.9 4-4.1 0-2.6-2.2-4-6.2-4.1v6.4l-4 1.5V2.6z"/>
+</svg>`;
 
-for (const size of [16, 32, 48, 192, 512]) {
-  const png = await sharp(mark).trim()
-    .resize(size, size, { fit: "contain", background: "transparent" })
+const animation = `<style>
+  @media (prefers-reduced-motion: no-preference) {
+    path { animation: shine 2s ease-in-out 2; }
+  }
+  @keyframes shine { 50% { opacity: .8; } }
+</style>`;
+const svg = artwork.replace("</svg>", animation + "</svg>");
+
+for (const size of [16, 32, 48, 180, 192, 512]) {
+  const png = await sharp(Buffer.from(artwork), { density: 1152 })
+    .resize(size, size)
     .png().toBuffer();
-  const filename = size === 48 ? "favicon" : size < 48 ? "favicon-" + size : "icon-" + size;
+  const filename = size === 48 ? "favicon" : size === 180 ? "apple-touch-icon" :
+    size < 48 ? "favicon-" + size : "icon-" + size;
   writeFileSync("public/" + filename + ".png", png);
+  if (size === 180) writeFileSync("app/apple-icon.png", png);
   if (size === 512) writeFileSync("app/icon.png", png);
 }
 
@@ -48,8 +65,6 @@ for (const img of images) {
 
 writeFileSync("public/favicon.ico", Buffer.concat([header, ...entries, ...datas]));
 
-const png = readFileSync("public/icon-192.png").toString("base64");
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><style>@media(prefers-reduced-motion:no-preference){image{animation:shine 2s ease-in-out 2}}@keyframes shine{50%{opacity:.7}}</style><image width="32" height="32" href="data:image/png;base64,${png}"/></svg>`;
 writeFileSync("public/favicon.svg", svg);
 writeFileSync("app/icon.svg", svg);
 
